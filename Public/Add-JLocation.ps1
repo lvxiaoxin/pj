@@ -4,8 +4,6 @@ function Add-JLocation {
     if ($current -eq $script:LastLocation) { return }
 
     $script:LastLocation = $current
-
-    $entries = Get-JDatabase
-    $entries = Update-JEntry -Entries $entries -Path $current
-    Save-JDatabase -Entries $entries
+    $script:Entries = Update-JEntry -Entries $script:Entries -Path $current
+    Save-JDatabase -Entries $script:Entries
 }

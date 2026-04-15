@@ -5,13 +5,11 @@ function Invoke-Jo {
         [string[]]$Query
     )
 
-    $entries = Get-JDatabase
+    $entries = $script:Entries
     if (-not $entries) {
         Write-Warning "jo: no history yet. Navigate some directories first."
         return
     }
-
-    $entries = Prune-JDatabase -Entries $entries
 
     if (-not $Query) {
         $best = $entries | ForEach-Object {

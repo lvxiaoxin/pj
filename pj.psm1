@@ -9,25 +9,29 @@
 . $PSScriptRoot\Public\Invoke-Jo.ps1
 . $PSScriptRoot\Public\Invoke-Jco.ps1
 
-# Module state
+# Module state — database loaded once into memory at import
 $script:LastLocation = $null
+$script:Entries      = @(Get-JDatabase)
 
-# Prune database on module load
-$entries = Get-JDatabase
-if ($entries) {
-    $pruned = Prune-JDatabase -Entries $entries
-    if ($pruned.Count -lt $entries.Count) {
-        Save-JDatabase -Entries $pruned
-    }
+# Prune on load (in-memory only, flush if anything was removed)
+$pruned = Prune-JDatabase -Entries $script:Entries
+if ($pruned.Count -lt $script:Entries.Count) {
+    $script:Entries = $pruned
+    Save-JDatabase -Entries $script:Entries
 }
 
-# Install prompt hook — wraps existing prompt, tracks directory changes
-$script:OriginalPrompt = Get-Item Function:\prompt -ErrorAction SilentlyContinue
+# Flush to disk on session exit so history is never lost
+Register-EngineEvent -SourceIdentifier PowerShell.Exiting -Action {
+    Save-JDatabase -Entries $script:Entries
+} | Out-Null
+
+# Install prompt hook — use $global: variable to avoid module scope issues
+$global:pjOriginalPrompt = Get-Item Function:\prompt -ErrorAction SilentlyContinue
 
 function global:prompt {
-    Add-JLocation
-    if ($script:OriginalPrompt) {
-        & $script:OriginalPrompt
+    try { Add-JLocation } catch {}
+    if ($global:pjOriginalPrompt) {
+        & $global:pjOriginalPrompt
     } else {
         "PS $($PWD.ProviderPath)> "
     }

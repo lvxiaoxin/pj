@@ -5,14 +5,11 @@ function Invoke-J {
         [string[]]$Query
     )
 
-    $entries = Get-JDatabase
+    $entries = $script:Entries
     if (-not $entries) {
         Write-Warning "j: no history yet. Navigate some directories first."
         return
     }
-
-    # Prune on access (cheap, keeps db healthy)
-    $entries = Prune-JDatabase -Entries $entries
 
     if (-not $Query) {
         # No query — jump to highest overall score
