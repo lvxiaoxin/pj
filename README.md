@@ -79,7 +79,7 @@ Import-Module pj
 
 Restart your terminal. The `j`, `jc`, `jo`, and `jco` commands will be available immediately.
 
-> **Tip:** this works with any prompt — oh-my-posh, Starship, or the default PS prompt. `pj` wraps your existing prompt non-destructively.
+> **Tip:** this works with any prompt — oh-my-posh, Starship, or the default PS prompt. `pj` captures your existing prompt's `ScriptBlock` at import time and chains into it non-destructively.
 
 ### Verify the installation
 

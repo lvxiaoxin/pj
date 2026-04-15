@@ -25,8 +25,10 @@ Register-EngineEvent -SourceIdentifier PowerShell.Exiting -Action {
     Save-JDatabase -Entries $script:Entries
 } | Out-Null
 
-# Install prompt hook — use $global: variable to avoid module scope issues
-$global:pjOriginalPrompt = Get-Item Function:\prompt -ErrorAction SilentlyContinue
+# Install prompt hook — capture the ScriptBlock (immutable snapshot), NOT the
+# FunctionInfo (live reference whose .ScriptBlock updates when we redefine prompt,
+# which would cause infinite recursion).
+$global:pjOriginalPrompt = (Get-Item Function:\prompt -ErrorAction SilentlyContinue).ScriptBlock
 
 function global:prompt {
     try { Add-JLocation } catch {}
