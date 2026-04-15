@@ -4,7 +4,7 @@
     Author            = ''
     Description       = 'Autojump for PowerShell — navigate directories by frecency with `j`'
     PowerShellVersion = '5.1'
-    RootModule        = 'j.psm1'
+    RootModule        = 'pj.psm1'
     FunctionsToExport = @('Invoke-J', 'Invoke-Jc', 'Invoke-Jo', 'Invoke-Jco', 'Add-JLocation')
     AliasesToExport   = @('j', 'jc', 'jo', 'jco')
     PrivateData       = @{

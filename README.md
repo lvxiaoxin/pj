@@ -41,19 +41,19 @@ jco tests       # open a tests/ subfolder of current dir in Explorer
 
 ## Installation
 
-### Step 1 — Copy the module
+### Step 1 — Clone the repo into your modules directory
 
-Copy the `j` folder into your PowerShell modules directory:
+PowerShell requires the module folder name to match the module name (`pj`), so clone directly into your modules directory:
 
 ```powershell
 # PowerShell 7+ (pwsh)
-Copy-Item -Recurse .\j "$HOME\Documents\PowerShell\Modules\j"
+git clone https://github.com/lvxiaoxin/pj.git "$HOME\Documents\PowerShell\Modules\pj"
 
 # Windows PowerShell 5.1
-Copy-Item -Recurse .\j "$HOME\Documents\WindowsPowerShell\Modules\j"
+git clone https://github.com/lvxiaoxin/pj.git "$HOME\Documents\WindowsPowerShell\Modules\pj"
 ```
 
-Or find all valid module paths on your machine with:
+Not sure which modules directory to use? List them all:
 
 ```powershell
 $env:PSModulePath -split ';'
@@ -61,21 +61,23 @@ $env:PSModulePath -split ';'
 
 ### Step 2 — Auto-load on every session
 
-Add this line to your PowerShell profile so `pj` loads automatically whenever a new terminal opens:
+Add one line to your PowerShell profile so `pj` loads automatically whenever a new terminal opens:
 
 ```powershell
-# Open your profile in an editor
+# Create profile if it doesn't exist yet
+if (!(Test-Path $PROFILE)) { New-Item -ItemType File -Path $PROFILE -Force }
+
+# Open it in Notepad
 notepad $PROFILE
-
-# Add this line and save:
-Import-Module j
 ```
 
-If `$PROFILE` doesn't exist yet, create it first:
+Add this line and save:
 
 ```powershell
-New-Item -ItemType File -Path $PROFILE -Force
+Import-Module pj
 ```
+
+Restart your terminal. The `j`, `jc`, `jo`, and `jco` commands will be available immediately.
 
 > **Tip:** this works with any prompt — oh-my-posh, Starship, or the default PS prompt. `pj` wraps your existing prompt non-destructively.
 
@@ -84,8 +86,8 @@ New-Item -ItemType File -Path $PROFILE -Force
 Restart your terminal, then:
 
 ```powershell
-Get-Module j        # should show the module
-j --help            # or just: j
+Get-Module pj       # should show the module
+j                   # should run without errors
 ```
 
 ## Requirements
