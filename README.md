@@ -1,13 +1,18 @@
-# pj
+# PowerShell-AutoJump
 
-An autojump-inspired directory navigator for PowerShell. Navigate your filesystem faster by jumping to frequently and recently visited directories with a single `j` command.
+[![PowerShell 5.1+](https://img.shields.io/badge/PowerShell-5.1%2B-blue.svg)](https://github.com/PowerShell/PowerShell)
+[![License: Unlicense](https://img.shields.io/badge/License-Unlicense-lightgrey.svg)](LICENSE)
+
+> A fast, frecency-based directory navigator for PowerShell — inspired by [autojump](https://github.com/wting/autojump).
+
+Jump to frequently and recently visited directories with a single `j` command. No configuration needed — it learns as you go.
 
 ## How It Works
 
-`pj` tracks every directory you visit and scores them using **frecency** — a combination of frequency and recency. The more often and the more recently you've visited a directory, the higher it scores. Type `j` with a partial name and you'll land in the right place.
+PowerShell-AutoJump tracks every directory you visit and scores them using **frecency** (frequency + recency). The more often and the more recently you visit a directory, the higher it ranks.
 
 ```powershell
-# Navigate around normally — pj learns as you go
+# Navigate around normally — PowerShell-AutoJump learns as you go
 cd C:\Users\you\Code\myproject
 cd C:\Users\you\Documents
 cd C:\Windows\System32
@@ -30,7 +35,7 @@ j
 |---------|-------------|
 | `j [query...]` | Jump to the best frecency match across all history |
 | `jc [query...]` | Jump to a matching child of the **current** directory |
-| `jo [query...]` | Jump match and **open in Explorer** |
+| `jo [query...]` | Jump and **open in Explorer** |
 | `jco [query...]` | Jump to a matching child and **open in Explorer** |
 
 ```powershell
@@ -41,75 +46,68 @@ jco tests       # open a tests/ subfolder of current dir in Explorer
 
 ## Installation
 
-### Step 1 — Clone the repo into your modules directory
+### 1. Clone the repository
 
-PowerShell requires the module folder name to match the module name (`pj`), so clone directly into your modules directory:
+Clone the repo into your PowerShell modules directory. The folder name must match the module name (`pj`):
 
 ```powershell
 # PowerShell 7+ (pwsh)
-git clone https://github.com/lvxiaoxin/pj.git "$HOME\Documents\PowerShell\Modules\pj"
+git clone https://github.com/lvxiaoxin/PowerShell-AutoJump.git "$HOME\Documents\PowerShell\Modules\pj"
 
 # Windows PowerShell 5.1
-git clone https://github.com/lvxiaoxin/pj.git "$HOME\Documents\WindowsPowerShell\Modules\pj"
+git clone https://github.com/lvxiaoxin/PowerShell-AutoJump.git "$HOME\Documents\WindowsPowerShell\Modules\pj"
 ```
 
-Not sure which modules directory to use? List them all:
+> **Tip:** Not sure which modules directory to use? Run `$env:PSModulePath -split ';'` to list them all.
 
-```powershell
-$env:PSModulePath -split ';'
-```
+### 2. Add to your profile
 
-### Step 2 — Auto-load on every session
-
-Add one line to your PowerShell profile so `pj` loads automatically whenever a new terminal opens:
-
-```powershell
-# Create profile if it doesn't exist yet
-if (!(Test-Path $PROFILE)) { New-Item -ItemType File -Path $PROFILE -Force }
-
-# Open it in Notepad
-notepad $PROFILE
-```
-
-Add this line and save:
+Add the following line to your PowerShell profile so the module loads automatically on every session:
 
 ```powershell
 Import-Module pj
 ```
 
-Restart your terminal. The `j`, `jc`, `jo`, and `jco` commands will be available immediately.
-
-> **Tip:** this works with any prompt — oh-my-posh, Starship, or the default PS prompt. `pj` captures your existing prompt's `ScriptBlock` at import time and chains into it non-destructively.
-
-### Verify the installation
-
-Restart your terminal, then:
+To open your profile for editing:
 
 ```powershell
-Get-Module pj       # should show the module
+if (!(Test-Path $PROFILE)) { New-Item -ItemType File -Path $PROFILE -Force }
+notepad $PROFILE
+```
+
+### 3. Verify
+
+Restart your terminal and confirm everything is working:
+
+```powershell
+Get-Module pj       # should list the module
 j                   # should run without errors
 ```
 
-## Requirements
-
-- PowerShell 5.1 or later
-- Windows (uses `$env:APPDATA` for database storage)
-
-## Database
-
-Jump history is stored at `$env:APPDATA\j\db.csv`. Entries older than 90 days are pruned automatically on module load. The file is plain CSV — easy to inspect, edit, or back up.
+> **Note:** PowerShell-AutoJump works with any prompt — oh-my-posh, Starship, or the default PS prompt. It captures your existing prompt's `ScriptBlock` at import time and chains into it non-destructively.
 
 ## Frecency Scoring
 
-| Last visited    | Score multiplier |
-|-----------------|-----------------|
-| Within 1 hour   | 4×              |
-| Within 1 day    | 2×              |
-| Within 1 week   | 1×              |
-| Within 1 month  | 0.5×            |
-| Older           | 0.25×           |
+Scores are computed at query time using visit count weighted by recency:
 
-Score = `visit_count × time_multiplier`. Computed at query time, not stored.
+| Last Visited | Multiplier |
+|---|---|
+| < 1 hour | ×4 |
+| < 1 day | ×2 |
+| < 1 week | ×1 |
+| < 1 month | ×0.5 |
+| Older | ×0.25 |
+
+**Score** = `visit_count × time_multiplier`
+
+## Data Storage
+
+Jump history is stored at `$env:APPDATA\j\db.csv`. Entries older than 90 days are pruned automatically on module load. The file is plain CSV — easy to inspect, edit, or back up.
+
+## Requirements
+
+- **PowerShell** 5.1 or later
+- **Windows** (uses `$env:APPDATA` for database storage)
 
 ## License
 
