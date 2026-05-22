@@ -46,7 +46,27 @@ jco tests       # open a tests/ subfolder of current dir in Explorer
 
 ## Installation
 
-### 1. Clone the repository
+Install with one PowerShell command:
+
+```powershell
+irm https://raw.githubusercontent.com/lvxiaoxin/PowerShell-AutoJump/main/install.ps1 | iex
+```
+
+The installer downloads the module from GitHub, installs it into your current user's PowerShell module directory, adds `Import-Module pj` to your PowerShell profile, and imports it for the current session.
+
+Run the command from the PowerShell you normally use. Windows PowerShell 5.1 and PowerShell 7 use different module and profile directories.
+
+It does **not** add anything to Windows `PATH`. PowerShell modules are discovered through `PSModulePath`, and commands like `j`, `jc`, `jo`, and `jco` become available after the module is imported.
+
+### All users
+
+To install for all Windows users, run PowerShell as Administrator and use:
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/lvxiaoxin/PowerShell-AutoJump/main/install.ps1))) -Scope AllUsers
+```
+
+### Manual install
 
 Clone the repo into your PowerShell modules directory. The folder name must match the module name (`pj`):
 
@@ -60,9 +80,8 @@ git clone https://github.com/lvxiaoxin/PowerShell-AutoJump.git "$HOME\Documents\
 
 > **Tip:** Not sure which modules directory to use? Run `$env:PSModulePath -split ';'` to list them all.
 
-### 2. Add to your profile
+Then add the following line to your PowerShell profile so the module loads automatically on every session:
 
-Add the following line to your PowerShell profile so the module loads automatically on every session:
 
 ```powershell
 Import-Module pj
@@ -75,7 +94,7 @@ if (!(Test-Path $PROFILE)) { New-Item -ItemType File -Path $PROFILE -Force }
 notepad $PROFILE
 ```
 
-### 3. Verify
+### Verify
 
 Restart your terminal and confirm everything is working:
 
